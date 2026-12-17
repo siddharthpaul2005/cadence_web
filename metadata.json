@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "Deep-work, milestone, and daily rhythm cockpit synced with Android via Cloud Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

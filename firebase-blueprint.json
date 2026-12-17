@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "UserScheduleProfile": {
+      "title": "UserScheduleProfile",
+      "description": "User daily rhythm schedule settings and active cross-device stopwatch state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID owning this schedule profile."
+        },
+        "dayStartMinute": {
+          "type": "integer",
+          "description": "Minute of day when the work window starts (0..1439)."
+        },
+        "dayEndMinute": {
+          "type": "integer",
+          "description": "Minute of day when the work window ends (0..1439, may be <= dayStartMinute for overnight)."
+        },
+        "dailyTargetMinutes": {
+          "type": "integer",
+          "description": "Non-negotiable daily deep work target in minutes."
+        },
+        "weeklyTargetDays": {
+          "type": "integer",
+          "description": "Target number of days per week hitting dailyTargetMinutes (1..7)."
+        },
+        "seededDefaults": {
+          "type": "boolean",
+          "description": "Whether starter tracks and milestones have been seeded."
+        },
+        "activeTimerTrackId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$",
+          "description": "Currently running focus track ID or empty string when idle."
+        },
+        "activeTimerStartEpochMs": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the active timer started, or 0 when idle."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "dayStartMinute",
+        "dayEndMinute",
+        "dailyTargetMinutes",
+        "weeklyTargetDays",
+        "seededDefaults",
+        "activeTimerTrackId",
+        "activeTimerStartEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FocusTrack": {
+      "title": "FocusTrack",
+      "description": "A deep-work focus block or life discipline track belonging to a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the focus track."
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["CAREER", "ACADEMIC", "RESEARCH", "LIFE"],
+          "description": "Life or work domain category."
+        },
+        "minTargetMinutes": {
+          "type": "integer",
+          "description": "Minimum daily target minutes for this track."
+        },
+        "maxTargetMinutes": {
+          "type": "integer",
+          "description": "Maximum daily target minutes for this track."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["teal", "indigo", "amber", "violet", "emerald", "sky", "rose", "gold"],
+          "description": "Synchronized accent color token."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display sort order index."
+        },
+        "flexible": {
+          "type": "boolean",
+          "description": "Whether the track fills flexible remaining time in the day."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Whether the track is archived from daily cockpit view."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "domain",
+        "minTargetMinutes",
+        "maxTargetMinutes",
+        "accentColor",
+        "sortOrder",
+        "flexible",
+        "archived",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "An actionable roadmap milestone tied to a focus track.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "trackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent FocusTrack document ID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Milestone title."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional detailed notes."
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["CAREER", "ACADEMIC", "RESEARCH", "LIFE"],
+          "description": "Milestone domain."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["HIGH", "MEDIUM", "LOW"],
+          "description": "Milestone priority level."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion state."
+        },
+        "targetDateKey": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Optional target date key YYYY-MM-DD or empty string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "userId",
+        "trackId",
+        "title",
+        "notes",
+        "domain",
+        "priority",
+        "completed",
+        "targetDateKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "Logged deep-work minutes per track and daily reflection for a calendar date.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Calendar date key YYYY-MM-DD matching document ID."
+        },
+        "totalMinutes": {
+          "type": "integer",
+          "description": "Total logged deep-work minutes for the day."
+        },
+        "trackMinutes": {
+          "type": "object",
+          "description": "Map of trackId to logged integer minutes."
+        },
+        "reflectionNote": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "End-of-day reflection text."
+        },
+        "focusRating": {
+          "type": "integer",
+          "description": "Daily focus quality score from 0 to 5."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "totalMinutes",
+        "trackMinutes",
+        "reflectionNote",
+        "focusRating",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserScheduleProfile" },
+      "description": "User schedule configuration and live stopwatch state."
+    },
+    "/users/{userId}/tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/FocusTrack" },
+      "description": "Focus tracks owned by the user."
+    },
+    "/users/{userId}/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "Roadmap milestones owned by the user."
+    },
+    "/users/{userId}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyLog" },
+      "description": "Daily logged minutes and end-of-day reflection per YYYY-MM-DD date."
+    }
+  }
+}

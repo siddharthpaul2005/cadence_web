@@ -1,0 +1,332 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(key) {
+      return key is string && key.size() == 10 && key.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDomain(domain) {
+      return domain in ['CAREER', 'ACADEMIC', 'RESEARCH', 'LIFE'];
+    }
+
+    function isValidPriority(priority) {
+      return priority in ['HIGH', 'MEDIUM', 'LOW'];
+    }
+
+    function isValidAccent(accent) {
+      return accent in ['teal', 'indigo', 'amber', 'violet', 'emerald', 'sky', 'rose', 'gold'];
+    }
+
+    function isValidUserScheduleProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'dayStartMinute',
+          'dayEndMinute',
+          'dailyTargetMinutes',
+          'weeklyTargetDays',
+          'seededDefaults',
+          'activeTimerTrackId',
+          'activeTimerStartEpochMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'dayStartMinute',
+          'dayEndMinute',
+          'dailyTargetMinutes',
+          'weeklyTargetDays',
+          'seededDefaults',
+          'activeTimerTrackId',
+          'activeTimerStartEpochMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && data.dayStartMinute is int && data.dayStartMinute >= 0 && data.dayStartMinute <= 1439
+        && data.dayEndMinute is int && data.dayEndMinute >= 0 && data.dayEndMinute <= 1439
+        && data.dailyTargetMinutes is int && data.dailyTargetMinutes >= 15 && data.dailyTargetMinutes <= 1440
+        && data.weeklyTargetDays is int && data.weeklyTargetDays >= 1 && data.weeklyTargetDays <= 7
+        && data.seededDefaults is bool
+        && data.activeTimerTrackId is string && data.activeTimerTrackId.size() <= 128
+        && data.activeTimerTrackId.matches('^$|^[a-zA-Z0-9_\\-]+$')
+        && data.activeTimerStartEpochMs is int && data.activeTimerStartEpochMs >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFocusTrack(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'title',
+          'domain',
+          'minTargetMinutes',
+          'maxTargetMinutes',
+          'accentColor',
+          'sortOrder',
+          'flexible',
+          'archived',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'title',
+          'domain',
+          'minTargetMinutes',
+          'maxTargetMinutes',
+          'accentColor',
+          'sortOrder',
+          'flexible',
+          'archived',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && isValidDomain(data.domain)
+        && data.minTargetMinutes is int && data.minTargetMinutes >= 0 && data.minTargetMinutes <= 1440
+        && data.maxTargetMinutes is int && data.maxTargetMinutes >= data.minTargetMinutes && data.maxTargetMinutes <= 1440
+        && isValidAccent(data.accentColor)
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.flexible is bool
+        && data.archived is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMilestone(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'trackId',
+          'title',
+          'notes',
+          'domain',
+          'priority',
+          'completed',
+          'targetDateKey',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'trackId',
+          'title',
+          'notes',
+          'domain',
+          'priority',
+          'completed',
+          'targetDateKey',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && isValidId(data.trackId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.notes is string && data.notes.size() <= 2000
+        && isValidDomain(data.domain)
+        && isValidPriority(data.priority)
+        && data.completed is bool
+        && data.targetDateKey is string && data.targetDateKey.size() <= 10
+        && data.targetDateKey.matches('^$|^\\d{4}-\\d{2}-\\d{2}$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyLog(data, userId, dateKey) {
+      return data.keys().hasAll([
+          'userId',
+          'dateKey',
+          'totalMinutes',
+          'trackMinutes',
+          'reflectionNote',
+          'focusRating',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'dateKey',
+          'totalMinutes',
+          'trackMinutes',
+          'reflectionNote',
+          'focusRating',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && data.dateKey == dateKey
+        && data.totalMinutes is int && data.totalMinutes >= 0 && data.totalMinutes <= 2880
+        && data.trackMinutes is map
+        && data.reflectionNote is string && data.reflectionNote.size() <= 4000
+        && data.focusRating is int && data.focusRating >= 0 && data.focusRating <= 5
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedUser(userId)
+        && isValidUserScheduleProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser(userId)
+        && isValidUserScheduleProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'dayStartMinute',
+            'dayEndMinute',
+            'dailyTargetMinutes',
+            'weeklyTargetDays',
+            'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'activeTimerTrackId',
+            'activeTimerStartEpochMs',
+            'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'seededDefaults',
+            'updatedAt'
+          ])
+        );
+      allow delete: if false;
+
+      match /tracks/{trackId} {
+        allow get: if isValidId(userId) && isValidId(trackId) && isVerifiedUser(userId);
+        allow list: if isValidId(userId) && isVerifiedUser(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(trackId)
+          && isVerifiedUser(userId)
+          && isValidFocusTrack(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(trackId)
+          && isVerifiedUser(userId)
+          && isValidFocusTrack(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'domain',
+            'minTargetMinutes',
+            'maxTargetMinutes',
+            'accentColor',
+            'sortOrder',
+            'flexible',
+            'archived',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(trackId) && isVerifiedUser(userId);
+      }
+
+      match /milestones/{milestoneId} {
+        allow get: if isValidId(userId) && isValidId(milestoneId) && isVerifiedUser(userId);
+        allow list: if isValidId(userId) && isVerifiedUser(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(milestoneId)
+          && isVerifiedUser(userId)
+          && isValidMilestone(incoming(), userId)
+          && exists(/databases/$(database)/documents/users/$(userId)/tracks/$(incoming().trackId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(milestoneId)
+          && isVerifiedUser(userId)
+          && isValidMilestone(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'trackId',
+              'title',
+              'notes',
+              'domain',
+              'priority',
+              'completed',
+              'targetDateKey',
+              'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(milestoneId) && isVerifiedUser(userId);
+      }
+
+      match /dailyLogs/{dateKey} {
+        allow get: if isValidId(userId) && isValidDateKey(dateKey) && isVerifiedUser(userId);
+        allow list: if isValidId(userId) && isVerifiedUser(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isVerifiedUser(userId)
+          && isValidDailyLog(incoming(), userId, dateKey)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isVerifiedUser(userId)
+          && isValidDailyLog(incoming(), userId, dateKey)
+          && incoming().userId == existing().userId
+          && incoming().dateKey == existing().dateKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'totalMinutes',
+              'trackMinutes',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'reflectionNote',
+              'focusRating',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'totalMinutes',
+              'trackMinutes',
+              'reflectionNote',
+              'focusRating',
+              'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidDateKey(dateKey) && isVerifiedUser(userId);
+      }
+    }
+  }
+}

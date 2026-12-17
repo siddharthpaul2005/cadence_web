@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+:root {
+  --cadence-bg: #F6F8FB;
+  --cadence-surface: #FFFFFF;
+  --cadence-surface-high: #EEF2F7;
+  --cadence-surface-highest: #E2E8F0;
+  --cadence-primary: #0D9488;
+  --cadence-primary-container: #CCFBF1;
+  --cadence-on-primary-container: #115E59;
+  --cadence-secondary: #D97706;
+  --cadence-secondary-container: #FEF3C7;
+  --cadence-on-secondary-container: #92400E;
+  --cadence-tertiary: #4F46E5;
+  --cadence-tertiary-container: #E0E7FF;
+  --cadence-on-tertiary-container: #312E81;
+  --cadence-rose: #E11D48;
+  --cadence-rose-container: #FFE4E6;
+  --cadence-on-rose-container: #9F1239;
+  --cadence-text: #0F172A;
+  --cadence-text-muted: #475569;
+  --cadence-outline: #CBD5E1;
+  --cadence-border: #E2E8F0;
+  color-scheme: light;
+}
+
+html.dark {
+  --cadence-bg: #0B0F14;
+  --cadence-surface: #121821;
+  --cadence-surface-high: #1A222E;
+  --cadence-surface-highest: #232D3D;
+  --cadence-primary: #2DD4BF;
+  --cadence-primary-container: #0F3D38;
+  --cadence-on-primary-container: #99F6E4;
+  --cadence-secondary: #F59E0B;
+  --cadence-secondary-container: #3E2908;
+  --cadence-on-secondary-container: #FDE68A;
+  --cadence-tertiary: #818CF8;
+  --cadence-tertiary-container: #232652;
+  --cadence-on-tertiary-container: #E0E7FF;
+  --cadence-rose: #FB7185;
+  --cadence-rose-container: #441621;
+  --cadence-on-rose-container: #FFE4E6;
+  --cadence-text: #F1F5F9;
+  --cadence-text-muted: #94A3B8;
+  --cadence-outline: #2A3546;
+  --cadence-border: #1E2736;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--cadence-bg);
+    color: var(--cadence-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
